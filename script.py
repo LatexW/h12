@@ -13,6 +13,47 @@ import streamlit as st
 # ----------------------------
 st.set_page_config(page_title="Team Performance Report", layout="wide")
 
+# ----------------------------
+# ACCESS CONTROL (simple password, no DB)
+# ----------------------------
+PASSWORD_DEFAULT = "design123"
+try:
+    APP_PASSWORD = st.secrets["APP_PASSWORD"]
+except Exception:
+    APP_PASSWORD = PASSWORD_DEFAULT
+
+def _is_authed() -> bool:
+    if st.session_state.get("auth", False):
+        return True
+    params = st.experimental_get_query_params()
+    if params.get("auth", [""])[0] == "ok":
+        st.session_state["auth"] = True
+        return True
+    return False
+
+def _login_ui():
+    st.markdown("## 🔒 Access required")
+    pwd = st.text_input("Password", type="password")
+    remember = st.checkbox("Remember me on this browser", value=True)
+    if st.button("Enter", type="primary"):
+        if pwd == APP_PASSWORD:
+            st.session_state["auth"] = True
+            if remember:
+                st.experimental_set_query_params(auth="ok")
+            st.experimental_rerun()
+        else:
+            st.error("Invalid password")
+
+if not _is_authed():
+    _login_ui()
+    st.stop()
+
+with st.sidebar:
+    if st.button("Log out"):
+        st.session_state["auth"] = False
+        st.experimental_set_query_params()  # clear token
+        st.experimental_rerun()
+
 
 # ----------------------------
 # UTILITIES
