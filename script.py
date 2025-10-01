@@ -404,7 +404,7 @@ if uploaded is not None:
     )
 
     st.subheader("De-duplication")
-    dedup_enabled = st.checkbox("Remove duplicate task rows across days", value=True,
+    dedup_enabled = st.checkbox("Remove duplicate task rows across days", value=False,
         help="Keeps the last occurrence within the selected timeframe based on Clickup Link (preferred) or a signature of Member + Client + Project Details + Start Date")
 
     # ----------------------------
